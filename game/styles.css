@@ -1,0 +1,121 @@
+/* Double Take — Postcard Pairs: warm paper-and-ink frame around two painted panels. */
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  background:
+    radial-gradient(1100px 520px at 18% -10%, #ffe9c4 0%, transparent 60%),
+    radial-gradient(900px 560px at 88% 110%, #cfe3d8 0%, transparent 55%),
+    linear-gradient(160deg, #f7ecd7, #efe0c4 55%, #e7d3ae);
+  color: #3b2d20;
+}
+#app { max-width: 1260px; margin: 0 auto; padding: 14px 18px 10px; }
+
+/* ---------- HUD ---------- */
+#hud {
+  display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.brand { margin-right: auto; align-self: center; }
+.brand h1 {
+  margin: 0; font-size: 34px; letter-spacing: .5px; line-height: 1;
+  color: #43301d; text-shadow: 0 1px 0 #fff8;
+}
+.tagline { margin: 3px 0 0; font-style: italic; font-size: 14px; color: #7a5c38; }
+.chip {
+  background: #fffaf0cc; border: 1.5px solid #c9a86a; border-radius: 12px;
+  padding: 6px 14px; display: flex; flex-direction: column; justify-content: center;
+  box-shadow: 0 2px 0 #c9a86a66; min-width: 108px;
+}
+.chip-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; color: #96733f; }
+.chip strong { font-size: 19px; line-height: 1.15; }
+.remain-chip { flex-direction: row; align-items: center; gap: 9px; background: #43301d; border-color: #43301d; color: #ffe9bd; }
+.remain-chip #remain-count { font-size: 40px; line-height: 1; color: #ffd166; }
+#remain-text { font-size: 15px; font-style: italic; max-width: 92px; line-height: 1.15; }
+#found-dots { display: flex; flex-direction: column; gap: 3px; }
+#found-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #ffd166; display: block; }
+#found-dots i.on { background: #ffd166; }
+#hearts { color: #c0392b; letter-spacing: 2px; }
+#hearts .lost { color: #cbb894; }
+#time-bar { display: block; height: 6px; background: #e5d3ac; border-radius: 3px; margin-top: 4px; overflow: hidden; width: 92px; }
+#time-fill { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #2a9d8f, #57b26a); border-radius: 3px; transition: width .3s linear; }
+#time-fill.low { background: linear-gradient(90deg, #c0392b, #e07a3f); }
+#timer.low { color: #c0392b; }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button {
+  font: inherit; font-size: 15px; cursor: pointer;
+  background: #fffaf0; color: #43301d; border: 1.5px solid #a97e45;
+  border-radius: 999px; padding: 8px 16px; box-shadow: 0 2px 0 #a97e45;
+  transition: transform .08s, background .15s;
+}
+button:hover:not(:disabled) { background: #ffe9bd; transform: translateY(-1px); }
+button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+button:disabled { opacity: .45; cursor: default; }
+#hint-btn { background: #ffd166; font-weight: bold; }
+
+/* ---------- Stage & panels ---------- */
+#stage { position: relative; display: flex; gap: 14px; align-items: flex-start; }
+.panel {
+  flex: 1 1 0; margin: 0; background: #fffdf6; padding: 10px 10px 8px;
+  border: 1.5px solid #c9a86a; border-radius: 16px;
+  box-shadow: 0 10px 28px #7a5c3833, 0 2px 0 #c9a86a;
+}
+.panel figcaption { font-style: italic; font-size: 15px; color: #6b4e2a; padding: 0 2px 8px; display: flex; align-items: center; gap: 8px; }
+.panel-badge {
+  font-style: normal; font-weight: bold; background: #2a9d8f; color: #fff;
+  width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 14px;
+}
+.panel-badge.twin { background: #c65d3b; }
+.panel canvas {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3;
+  border-radius: 10px; cursor: crosshair; outline: none;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.panel canvas:focus-visible { box-shadow: 0 0 0 3px #2a9d8f; }
+.panel.shake { animation: shake .38s; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); }
+  45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } 88% { transform: translateX(2px); }
+}
+#vs {
+  align-self: center; font-size: 30px; font-weight: bold; color: #fffaf0;
+  background: #43301d; width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center; flex: 0 0 auto; box-shadow: 0 3px 0 #0003;
+  margin: 0 -6px; z-index: 2;
+}
+
+/* ---------- Overlay & toast ---------- */
+#overlay {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
+  background: #2e211466; backdrop-filter: blur(2px); border-radius: 16px;
+}
+#overlay[hidden] { display: none; }
+.card {
+  background: #fffaf0; border: 2px solid #c9a86a; border-radius: 20px;
+  padding: 30px 44px; text-align: center; max-width: 560px;
+  box-shadow: 0 22px 50px #0006;
+}
+.card-kicker { margin: 0; text-transform: uppercase; letter-spacing: 2.5px; font-size: 12px; color: #96733f; }
+.card h2 { margin: 6px 0 10px; font-size: 42px; color: #43301d; }
+.card p { font-size: 17px; line-height: 1.5; margin: 0 0 14px; }
+#overlay-stats { display: flex; gap: 22px; justify-content: center; margin-bottom: 16px; font-size: 16px; }
+#overlay-stats b { display: block; font-size: 26px; color: #2a7d6f; }
+#overlay-btn { font-size: 19px; font-weight: bold; background: #ffd166; padding: 12px 34px; }
+.card-keys { margin-top: 16px !important; font-size: 13.5px !important; color: #7a5c38; font-style: italic; }
+#toast {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(8px);
+  margin: 0; background: #43301dee; color: #ffe9bd; font-size: 17px; font-style: italic;
+  padding: 9px 22px; border-radius: 999px; opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .25s; z-index: 4; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+#help {
+  display: flex; gap: 26px; flex-wrap: wrap; justify-content: center;
+  margin-top: 12px; font-size: 14.5px; color: #6b4e2a; font-style: italic;
+}
+@media (max-width: 860px) {
+  #stage { flex-direction: column; }
+  #vs { margin: -4px auto; }
+  .brand h1 { font-size: 27px; }
+}
